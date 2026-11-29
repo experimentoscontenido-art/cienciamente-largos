@@ -1,0 +1,46 @@
+name: Armar Video Largo
+
+permissions:
+  contents: write
+
+on:
+  repository_dispatch:
+    types: [armar_largo]
+  workflow_dispatch:
+
+jobs:
+  armar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependencias
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          pip install edge-tts requests
+
+      - name: Armar el video
+        env:
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+        run: python armar_largo.py
+
+      - name: Publicar el resultado como Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ID=$(cat salida/id.txt)
+          TITULO=$(cat salida/titulo.txt)
+          gh release create "$ID" \
+            salida/video_final.mp4 \
+            salida/capitulos.json \
+            salida/creditos.json \
+            salida/guion.txt \
+            --title "$ID" \
+            --notes "$TITULO" \
+            --repo "$GITHUB_REPOSITORY"
