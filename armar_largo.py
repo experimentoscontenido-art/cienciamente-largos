@@ -38,7 +38,13 @@ PAUSA_ENTRE_ESCENAS = 0.4      # segundos de silencio al final de cada escena
 SEGUNDOS_POR_CLIP = 7          # cada cuantos segundos cambia el clip dentro de una escena
 MAX_CLIPS_POR_ESCENA = 4
 VOLUMEN_NARRACION = 1.56
-VOLUMEN_MUSICA = 0.234
+VOLUMEN_MUSICA = 0.21          # antes 0.234 (10% menos)
+
+# Marca de agua (arriba a la derecha). Si el archivo no existe, el video sale sin marca.
+MARCA_AGUA = "assets/marca_agua.png"
+MARCA_ANCHO = 220              # ancho en pixeles (el video mide 1920 de ancho)
+MARCA_MARGEN = 30              # distancia al borde superior y derecho, en pixeles
+MARCA_OPACIDAD = 0.85          # 1.0 = totalmente opaca, 0.5 = mitad transparente
 
 CARPETA_TRABAJO = "trabajo"
 CARPETA_SALIDA = "salida"
@@ -391,21 +397,37 @@ def conseguir_clip(terminos, indice_segmento):
     n = len(terminos)
     for k in range(n):
         termino = terminos[(indice_segmento + k) % n]
-        for hit in buscar_videos(termino)[:10]:
-            if hit["id"] in USADOS:
-                continue
-            variante = elegir_variante(hit)
-            if not variante:
-                continue
-            destino = f"{CARPETA_TRABAJO}/clips/{hit['id']}.mp4"
-            if descargar(variante["url"], destino):
-                USADOS.add(hit["id"])
-                duracion_clip = float(hit.get("duration") or 0)
-                DESCARGADOS.append((destino, duracion_clip))
-                CREDITOS.append({"id": hit["id"], "autor": hit.get("user", ""),
-                                 "pagina": hit.get("pageURL", ""), "busqueda": termino})
-                return destino, duracion_clip
+        # Si la busqueda completa no da nada usable, se prueba con menos palabras:
+        # 'volcano eruption ash' -> 'volcano eruption' -> 'volcano'
+        palabras = termino.split()
+        variantes_busqueda = [termino]
+        for cantidad in (2, 1):
+            if len(palabras) > cantidad:
+                corta = " ".join(palabras[:cantidad])
+                if corta not in variantes_busqueda:
+                    variantes_busqueda.append(corta)
+
+        for busqueda in variantes_busqueda:
+            for hit in buscar_videos(busqueda)[:10]:
+                if hit["id"] in USADOS:
+                    continue
+                variante = elegir_variante(hit)
+                if not variante:
+                    continue
+                destino = f"{CARPETA_TRABAJO}/clips/{hit['id']}.mp4"
+                if descargar(variante["url"], destino):
+                    USADOS.add(hit["id"])
+                    duracion_clip = float(hit.get("duration") or 0)
+                    DESCARGADOS.append((destino, duracion_clip))
+                    CREDITOS.append({"id": hit["id"], "autor": hit.get("user", ""),
+                                     "pagina": hit.get("pageURL", ""), "busqueda": busqueda})
+                    if busqueda != termino:
+                        print(f"   '{termino}' sin resultados usables, use '{busqueda}'")
+                    return destino, duracion_clip
+        print(f"   Sin clip usable para '{termino}'")
+
     # Sin resultado: se reutiliza algun clip ya descargado
+    print(f"   Ninguna busqueda dio clip para {terminos}, reutilizo uno anterior")
     if DESCARGADOS:
         return random.choice(DESCARGADOS)
     return None, 0
@@ -421,10 +443,21 @@ def renderizar_segmento(clip, duracion_clip, frames, salida):
     else:
         entrada = ["-f", "lavfi", "-i", f"color=c=0x10243a:s={ANCHO}x{ALTO}:r={FPS}"]
 
+    base = (f"scale={ANCHO}:{ALTO}:force_original_aspect_ratio=increase,"
+            f"crop={ANCHO}:{ALTO},fps={FPS},format=yuv420p")
+
+    if os.path.exists(MARCA_AGUA):
+        # La marca de agua se pone en el mismo render, asi no hay que volver a codificar el video
+        entrada += ["-i", MARCA_AGUA]
+        filtro = (f"[0:v]{base}[v];"
+                  f"[1:v]scale={MARCA_ANCHO}:-1,format=rgba,colorchannelmixer=aa={MARCA_OPACIDAD}[wm];"
+                  f"[v][wm]overlay=x=W-w-{MARCA_MARGEN}:y={MARCA_MARGEN}:format=auto,format=yuv420p[out]")
+        filtros = ["-filter_complex", filtro, "-map", "[out]"]
+    else:
+        filtros = ["-vf", base]
+
     ejecutar(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error"] + entrada + [
-        "-frames:v", str(frames),
-        "-vf", f"scale={ANCHO}:{ALTO}:force_original_aspect_ratio=increase,"
-               f"crop={ANCHO}:{ALTO},fps={FPS},format=yuv420p",
+        "-frames:v", str(frames)] + filtros + [
         "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
         "-profile:v", "high", "-level", "4.2",
         "-g", str(FPS * 2), "-keyint_min", str(FPS * 2), "-sc_threshold", "0",
