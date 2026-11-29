@@ -176,6 +176,10 @@ def _medida_plural(m):
 
 
 def normalizar_para_voz(texto):
+    # Guiones especiales entre letras (micro‑ecosistemas, semi‑controlados) -> espacio; guion blando -> nada
+    texto = texto.replace("\u00ad", "")
+    texto = re.sub(r"(?<=\w)[\u2010\u2011\u2012\u2013\u2014\u2212](?=\w)", " ", texto)
+
     texto = re.sub(
         r"(?<![\d.,])\d{1,3}(?:[" + ESPACIOS_MILES + r"]\d{3})+(?!\d)",
         lambda m: re.sub("[" + ESPACIOS_MILES + "]", "", m.group(0)),
