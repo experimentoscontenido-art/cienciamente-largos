@@ -1,0 +1,46 @@
+{
+  "titulo": "Prueba: por qué el cielo es azul",
+  "capitulos": [
+    { "indice": 0, "titulo": "La pregunta", "tipo": "intro", "escena_inicio": 0 },
+    { "indice": 1, "titulo": "Qué le pasa a la luz", "tipo": "desarrollo", "escena_inicio": 2 },
+    { "indice": 2, "titulo": "El atardecer", "tipo": "desarrollo", "escena_inicio": 4 },
+    { "indice": 3, "titulo": "Para cerrar", "tipo": "cierre", "escena_inicio": 6 }
+  ],
+  "escenas": [
+    {
+      "capitulo": 0,
+      "texto": "¿Alguna vez te preguntaste por qué el cielo es azul y no verde o violeta? La respuesta tiene que ver con algo que sucede a más de diez kilómetros sobre tu cabeza.",
+      "busquedas": ["blue sky clouds", "sky timelapse"]
+    },
+    {
+      "capitulo": 0,
+      "texto": "En este video vamos a descubrir qué le pasa a la luz del sol cuando entra en la atmósfera, y por qué ese mismo truco pinta de rojo los atardeceres.",
+      "busquedas": ["sunrise over mountains", "earth atmosphere space"]
+    },
+    {
+      "capitulo": 1,
+      "texto": "La luz del sol parece blanca, pero en realidad es una mezcla de todos los colores. Cada color viaja como una onda de distinto tamaño, y el azul tiene ondas muy cortas.",
+      "busquedas": ["prism rainbow light", "sunlight through window"]
+    },
+    {
+      "capitulo": 1,
+      "texto": "Cuando esa luz choca con las moléculas del aire, las ondas cortas rebotan en todas direcciones mucho más que las largas. Por eso el azul llega a tus ojos desde cualquier parte del cielo.",
+      "busquedas": ["air bubbles water", "blue sky birds"]
+    },
+    {
+      "capitulo": 2,
+      "texto": "Al atardecer el sol está bajo y la luz tiene que atravesar muchísima más atmósfera. En ese viaje largo, el azul se pierde por el camino y solo llegan los naranjas y los rojos.",
+      "busquedas": ["red sunset sky", "sunset ocean waves"]
+    },
+    {
+      "capitulo": 2,
+      "texto": "Algo parecido pasa después de una gran erupción volcánica: el polvo en el aire cambia los colores del cielo durante semanas.",
+      "busquedas": ["volcano eruption ash", "orange sky dusk"]
+    },
+    {
+      "capitulo": 3,
+      "texto": "Así que la próxima vez que mires el cielo, recordá que estás viendo luz del sol rebotando en el aire. Si te gustó este video, suscribite y contanos qué otro misterio de la naturaleza querés que expliquemos.",
+      "busquedas": ["person looking at sky", "field sunrise"]
+    }
+  ]
+}
